@@ -91,22 +91,27 @@ function tarjetasDe(p: string): Tarjeta[] {
   });
 }
 
-// Préstamo en UI: cuota fija en UI, y la UI sube un poco todos los meses
-const CUOTA_UI = 3150, PRIMERA_CUOTA = 20, CUOTAS_TOTALES = 300;
-// Sistema francés: 4,8 % anual sobre UI, la cuota de capital + interés de CUOTA_UI
-const TASA = 1.048 ** (1 / 12) - 1, CUOTA_PRESTAMO = 2530;
+// Préstamo en UI, sistema francés al 4,8 % anual: la cuota (interés + capital) es fija en UI y el
+// débito le suma el seguro y la tasa de control. La UI sube un poco todos los meses. Todo sale de
+// estos números: lo prestado, la cuota de cada mes, las líneas del débito y cuándo empezó.
+const CUOTA_PRESTAMO = 3080, CARGOS_UI = 70, CUOTA_UI = CUOTA_PRESTAMO + CARGOS_UI;
+const PRIMERA_CUOTA = 20, CUOTAS_TOTALES = 300;
+const TASA = 1.048 ** (1 / 12) - 1;
 const CAPITAL_INICIAL = (CUOTA_PRESTAMO * (1 - (1 + TASA) ** -CUOTAS_TOTALES)) / TASA;
+// El préstamo empezó PRIMERA_CUOTA meses antes del primer mes del demo
+const INICIO = mover(primero, -PRIMERA_CUOTA);
 const saldoDespuesDe = (n: number) => CAPITAL_INICIAL * (1 + TASA) ** n - (CUOTA_PRESTAMO * ((1 + TASA) ** n - 1)) / TASA;
 const valorUI = (p: string) => cent(6.1 * 1.004 ** indice(p));
 function creditoDe(p: string) {
   const i = indice(p);
   if (!enRango(p)) return null;
   const total = Math.round(CUOTA_UI * valorUI(p));
+  const cuota = Math.round(CUOTA_PRESTAMO * valorUI(p));
   return {
     mes: p, real: true, fecha: `${p}-05`, cuota: PRIMERA_CUOTA + i, total, totalUI: CUOTA_UI, uiExacta: true,
     lineas: [
-      { fecha: `${p}-05`, concepto: "Cuota préstamo", detalle: `Nº ${PRIMERA_CUOTA + i}`, importe: Math.round(total * 0.97) },
-      { fecha: `${p}-05`, concepto: "Seguro", detalle: "de vida", importe: total - Math.round(total * 0.97) },
+      { fecha: `${p}-05`, concepto: "Cuota préstamo", detalle: `Nº ${PRIMERA_CUOTA + i}`, importe: cuota },
+      { fecha: `${p}-05`, concepto: "Seguro", detalle: "de vida y tasa de control", importe: total - cuota },
     ],
   };
 }
@@ -167,7 +172,10 @@ export function mesDe(p: string): Mes | null {
     consumos,
     cuotas,
     credito: {
-      prestamo: { contrato: "000000", importeUI: 700000, fechaValor: "2020-01-05", vencimiento: "2045-01-05", vencimientoGarantia: "2030-01-05" },
+      prestamo: {
+        contrato: "000000", importeUI: Math.round(CAPITAL_INICIAL), fechaValor: `${INICIO}-05`,
+        vencimiento: `${mover(INICIO, CUOTAS_TOTALES)}-05`, vencimientoGarantia: `${mover(INICIO, 120)}-05`,
+      },
       uiHoy: { fecha: `${ultimo}-01`, valor: valorUI(ultimo) },
       cuotasTotales: CUOTAS_TOTALES,
       hayDatos: true,
@@ -175,7 +183,7 @@ export function mesDe(p: string): Mes | null {
       historia: ultimos12.map(creditoDe).filter((h) => h !== null),
       dolarHoy: { fecha: `${ultimo}-01`, valor: 40.2 },
       cotizacionMes: credito ? { fecha: `${p}-05`, ui: valorUI(p), dolar: 40.2 } : null,
-      inicio: { fecha: "2020-01-05", ui: 4.39, dolar: 37.4 },
+      inicio: { fecha: `${INICIO}-05`, ui: valorUI(INICIO), dolar: 37.4 },
       estimado: {
         tasaAnual: 0.048, cuotaUI: CUOTA_PRESTAMO, capitalInicialUI: CAPITAL_INICIAL, cuotasTotales: CUOTAS_TOTALES,
         saldoUI: credito ? saldoDespuesDe(credito.cuota) : null,
@@ -192,5 +200,5 @@ export const todosLosMeses = (): Mes[] =>
 // Los dos alquileres de /configuracion: uno desde el principio y un aumento a mitad de camino
 export const CONFIG_DEMO: Config = {
   cobras: [{ desde: primero, monto: 22000 }, { desde: mover(primero, 18), monto: 24500 }],
-  pagas: [{ desde: primero, monto: 19000 }, { desde: mover(primero, 12), monto: 21000 }],
+  pagas: [{ desde: primero, monto: 19000 }, { desde: mover(primero, 12), monto: 20500 }],
 };

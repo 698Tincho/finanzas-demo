@@ -35,10 +35,10 @@ export function gastosDe(p: PuntoSerie, { serie, config }: Contexto): Gastos {
 // que se espera. El alquiler null es que no hay ninguno cargado: cuenta como cero.
 export const tarjetasDe = (g: Gastos) => (g.visa == null || g.master == null ? null : g.visa + g.master);
 export const fijoDe = (g: Gastos, p: PuntoSerie, serie: PuntoSerie[]) =>
-  g.cuentas == null || (g.credito == null && creditoEsperada(p, serie)) ? null : (g.credito ?? 0) + (g.alquiler ?? 0) + g.cuentas;
+  g.cuentas == null || (g.credito == null && creditoEsperado(p, serie)) ? null : (g.credito ?? 0) + (g.alquiler ?? 0) + g.cuentas;
 
 // El préstamo se espera desde el primer mes con débito: antes de eso, no había préstamo
-export const creditoEsperada = (p: PuntoSerie, serie: PuntoSerie[]) => serie.some((x) => x.credito && x.periodo <= p.periodo);
+export const creditoEsperado = (p: PuntoSerie, serie: PuntoSerie[]) => serie.some((x) => x.credito && x.periodo <= p.periodo);
 
 // Lo que salió en total un mes, solo si están todos los gastos (los estados, el préstamo y las
 // cuentas que se esperan; el recibo de sueldo no hace falta, como en "Gastaste")

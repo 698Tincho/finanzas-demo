@@ -10,7 +10,7 @@ import { MicroBarras } from "@/components/micro-barras";
 import { MiniBarras } from "@/components/mini-barras";
 import { COLORES } from "@/components/reparto";
 import { pctEntero } from "@/components/resumen";
-import { fijoDe, gastosDe, gastoTotal, creditoEsperada, promedio, tarjetasDe, ventanas, type Gastos } from "@/components/series";
+import { fijoDe, gastosDe, gastoTotal, creditoEsperado, promedio, tarjetasDe, ventanas, type Gastos } from "@/components/series";
 import { Encabezado, Ficha, Nota, Seccion, SinMeses, Variacion } from "@/components/ui";
 import { pesos, variacion } from "@/lib/formato";
 import { leerConfig, leerSerie, type PuntoSerie } from "@/lib/modelo";
@@ -63,7 +63,7 @@ export default async function PaginaGastos() {
     nombre: p.nombre.replace(/^./, (c) => c.toUpperCase()),
     ...g,
     creditoReal: p.credito?.real ?? true,
-    faltaCredito: g.credito == null && creditoEsperada(p, serie),
+    faltaCredito: g.credito == null && creditoEsperado(p, serie),
     tarjetas,
     fijo,
     total,
